@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="mvc.js" defer></script>
+    <link rel="stylesheet" href="style.css" />
+    <title>Todo List</title>
+  </head>
+  <body>
+    <div class="todo-input">
+      <input id="todo-input" type="text" />
+      <button id="add-btn">submit</button>
+    </div>
+
+    <div class="todo-container">
+      <!-- Pending Todos -->
+      <div class="todo-section">
+        <h2>Pending Tasks</h2>
+        <ul id="pending-list"></ul>
+      </div>
+
+      <!-- Completed Todos -->
+      <div class="todo-section">
+        <h2>Completed Tasks</h2>
+        <ul id="completed-list"></ul>
+      </div>
+    </div>
+  </body>
+</html>
