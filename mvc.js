@@ -102,29 +102,45 @@ const Model = (() => {
       this.todos = [];
     }
 
+    save() {
+      localStorage.setItem("todos", JSON.stringify(this.todos));
+    }
+
+    load() {
+      const stored = localStorage.getItem("todos");
+      return stored ? JSON.parse(stored) : null;
+    }
+
     setTodos(todos) {
       this.todos = todos;
+      this.save();
     }
 
     addTodo(todo) {
       this.todos.push(todo);
+      this.save();
     }
 
     deleteTodo(id) {
       //filter out deleted todo
       this.todos = this.todos.filter((t) => t.id !== id);
+      this.save();
     }
 
     toggleTodo(id) {
       //filter for toggled todo and change status
-      const todo = this.todos.find((t) => t.id === id);
+      const index = this.todos.findIndex((t) => t.id === id);
+      const todo = this.todos.splice(index, 1)[0];
       todo.completed = !todo.completed;
+      this.todos.unshift(todo);
+      this.save();
     }
 
     editTodo(id, text) {
       //filter for edited todo and change text
       const todo = this.todos.find((t) => t.id === id);
       todo.todo = text;
+      this.save();
     }
   }
 
@@ -138,10 +154,17 @@ const Controller = ((view, model, api) => {
   const addBtn = document.getElementById("add-btn");
 
   function init() {
-    api.getTodos().then((data) => {
-      state.setTodos(data.todos);
+    //check if localstorage exists, if not fetch from api
+    const stored = state.load();
+    if (stored) {
+      state.todos = stored;
       view.render(state.todos);
-    });
+    } else {
+      api.getTodos().then((data) => {
+        state.setTodos(data.todos);
+        view.render(state.todos);
+      });
+    }
   }
 
   function addTodo() {
@@ -174,18 +197,31 @@ const Controller = ((view, model, api) => {
   }
 
   function editTodo(li) {
-    const span = li.querySelector(".todo-text");
     const id = Number(li.dataset.id);
+    const existing = li.querySelector(".edit-input");
 
-    const newText = prompt("Edit todo:", span.textContent);
+    if (existing) {
+      // second click to save
+      const newText = existing.value.trim();
+      if (!newText) return;
 
-    if (!newText) return;
+      const span = document.createElement("span");
+      span.className = "todo-text";
+      span.textContent = newText;
+      li.replaceChild(span, existing);
 
-    api.updateTodo(id, { todo: newText });
-
-    state.editTodo(id, newText);
-
-    view.render(state.todos);
+      api.updateTodo(id, { todo: newText });
+      state.editTodo(id, newText);
+    } else {
+      // first click to enter edit
+      const span = li.querySelector(".todo-text");
+      const input = document.createElement("input");
+      input.type = "text";
+      input.className = "edit-input";
+      input.value = span.textContent;
+      li.replaceChild(input, span);
+      input.focus();
+    }
   }
 
   function handleClick(e) {
